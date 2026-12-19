@@ -17,7 +17,8 @@ db.exec(`
 `);
 
 app.get("/", (req, res) => {
-  res.sendFile(__dirname + "/public/index.html");
+  res.sendFile(__dirname + "/index.html");
+});
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", service: "ZUUDE API" });
