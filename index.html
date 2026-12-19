@@ -1,1 +1,45 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zuude - داواکاری گەیاندن</title>
+</head>
+<body>
+  <h1>Zuude</h1>
+  <h2>داواکاری گەیاندن</h2>
 
+  <form id="orderForm">
+    <input id="name" placeholder="ناوی کڕیار" required>
+    <br><br>
+    <input id="phone" placeholder="ژمارەی مۆبایل" required>
+    <br><br>
+    <input id="address" placeholder="ناونیشانی کڕیار" required>
+    <br><br>
+    <button type="submit">ناردنی داواکاری</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    document.getElementById("orderForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const data = {
+        name: document.getElementById("name").value,
+        phone: document.getElementById("phone").value,
+        address: document.getElementById("address").value
+      };
+
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      document.getElementById("message").textContent =
+        response.ok ? "داواکاری بە سەرکەوتوویی نێردرا" : "هەڵە ڕوویدا";
+    });
+  </script>
+</body>
+</html>
