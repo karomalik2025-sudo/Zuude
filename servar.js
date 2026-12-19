@@ -1,25 +1,31 @@
-
 const express = require("express");
+const Database = require("better-sqlite3");
 
 const app = express();
+const db = new Database("zuude.db");
 
 app.use(express.json());
-app.use(express.static("public"));
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    address TEXT NOT NULL,
+    status TEXT DEFAULT 'new'
+  )
+`);
 
 app.get("/", (req, res) => {
   res.sendFile(__dirname + "/index.html");
 });
 
 app.get("/api/health", (req, res) => {
-  res.json({
-    status: "ok",
-    service: "ZUUDE API"
-  });
+  res.json({ status: "ok", service: "ZUUDE API" });
 });
 
-let orders = [];
-
 app.get("/api/orders", (req, res) => {
+  const orders = db.prepare("SELECT * FROM orders ORDER BY id DESC").all();
   res.json(orders);
 });
 
@@ -32,19 +38,13 @@ app.post("/api/orders", (req, res) => {
     });
   }
 
-  const order = {
-    id: Date.now(),
-    name,
-    phone,
-    address,
-    status: "new"
-  };
-
-  orders.push(order);
+  const result = db.prepare(
+    "INSERT INTO orders (name, phone, address) VALUES (?, ?, ?)"
+  ).run(name, phone, address);
 
   res.status(201).json({
     message: "Order created successfully",
-    order
+    id: result.lastInsertRowid
   });
 });
 
